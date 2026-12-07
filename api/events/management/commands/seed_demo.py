@@ -115,8 +115,9 @@ class Command(BaseCommand):
             maya,
             {
                 "title": "Jalan Mawar Street Party",
-                "description": "Road closed to traffic while it is on. Satay, a bouncy castle for the kids and a "
-                "live band from the neighbourhood. Bring a dish to share if you can!",
+                "description": "Road closed to traffic while it is on. Satay, a bouncy castle "
+                "for the kids and a live band from the neighbourhood. Bring a dish to share "
+                "if you can!",
                 "venue": "Jalan Mawar 3 (between no. 12 and no. 40)",
                 "starts_at": tonight,
                 "ends_at": tonight + timedelta(hours=4),
