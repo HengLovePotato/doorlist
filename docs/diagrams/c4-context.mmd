@@ -1,0 +1,23 @@
+%% C4 level 1: system context.
+flowchart TB
+    guest["<b>Guest</b><br/>[Person]<br/>Finds events, RSVPs,<br/>shows a ticket code"]
+    host["<b>Host / co-host</b><br/>[Person]<br/>Creates events, watches<br/>seats, manages the team"]
+    door["<b>Door staff</b><br/>[Person]<br/>Checks guests in<br/>on arrival"]
+    admin["<b>Support admin</b><br/>[Person]<br/>Looks up records"]
+
+    doorlist["<b>Doorlist</b><br/>[Software system]<br/>Events, RSVPs with plus-ones,<br/>a strict first-come waitlist<br/>and ticket-code check-in"]
+
+    stores["<b>App Store / Play Store / Expo Go</b><br/>[External system]<br/>Distributes the mobile app"]
+
+    guest -- "Uses (phone or browser)" --> doorlist
+    host -- "Uses" --> doorlist
+    door -- "Uses at the venue" --> doorlist
+    admin -- "Uses Django admin" --> doorlist
+    stores -. "installs the app on phones" .-> guest
+
+    classDef person fill:#1E1B2E,stroke:#1E1B2E,color:#FFFFFF
+    classDef system fill:#D9480F,stroke:#A83A10,color:#FFFFFF
+    classDef external fill:#E6E0D6,stroke:#6B6578,color:#1E1B2E
+    class guest,host,door,admin person
+    class doorlist system
+    class stores external

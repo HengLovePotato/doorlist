@@ -1,0 +1,64 @@
+erDiagram
+    users ||--o{ events : "hosts"
+    users ||--o{ event_staff : "helps as"
+    events ||--o{ event_staff : "has team"
+    events ||--o{ rsvps : "receives"
+    users ||--o{ rsvps : "makes"
+    rsvps ||--o{ rsvp_history : "audited by"
+    users |o--o{ rsvp_history : "acted (null = system)"
+
+    users {
+        uuid id PK
+        varchar email UK "unique on lower(email)"
+        varchar display_name
+        varchar password "PBKDF2 hash"
+        bool is_active
+        bool is_staff "Django admin access"
+        timestamptz created_at
+    }
+    events {
+        uuid id PK
+        uuid host_id FK
+        varchar title
+        text description
+        varchar venue
+        timestamptz starts_at
+        timestamptz ends_at "CHECK ends_at > starts_at"
+        varchar timezone "IANA name"
+        int capacity "1..10000"
+        smallint max_plus_ones "0..5"
+        timestamptz rsvp_deadline "NULL or <= starts_at"
+        varchar visibility "public | unlisted"
+        varchar invite_code UK "8 chars"
+        varchar status "published | cancelled"
+        timestamptz cancelled_at
+    }
+    event_staff {
+        bigint id PK
+        uuid event_id FK
+        uuid user_id FK
+        varchar role "cohost | door"
+        timestamptz added_at
+    }
+    rsvps {
+        uuid id PK
+        uuid event_id FK
+        uuid user_id FK "UNIQUE(event_id, user_id)"
+        varchar status "going | waitlisted | cancelled | checked_in"
+        smallint plus_ones "0..5"
+        varchar ticket_code "UNIQUE(event_id, ticket_code)"
+        varchar note
+        timestamptz waitlisted_at "set iff waitlisted"
+        timestamptz checked_in_at "set iff checked_in"
+        uuid checked_in_by FK
+    }
+    rsvp_history {
+        bigint id PK
+        uuid rsvp_id FK
+        varchar from_status "NULL on creation"
+        varchar to_status
+        smallint plus_ones
+        uuid actor_id FK
+        varchar reason
+        timestamptz created_at
+    }

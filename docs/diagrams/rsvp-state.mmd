@@ -1,0 +1,21 @@
+stateDiagram-v2
+    direction LR
+    [*] --> going: RSVP and the whole party fits
+    [*] --> waitlisted: RSVP when full (joins the back)
+    waitlisted --> going: promoted (system, strict FIFO)
+    going --> cancelled: guest cancels / event cancelled
+    waitlisted --> cancelled: guest cancels / event cancelled
+    cancelled --> going: re-RSVP, fits
+    cancelled --> waitlisted: re-RSVP, full
+    going --> checked_in: door staff check-in (window open)
+    checked_in --> going: undo check-in
+
+    note right of going
+        Holds 1 + plus_ones seats.
+        Growing the party needs free seats;
+        shrinking frees seats and promotes.
+    end note
+    note right of checked_in
+        Still holds seats.
+        Cannot be cancelled.
+    end note

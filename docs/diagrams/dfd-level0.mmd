@@ -1,0 +1,21 @@
+%% DFD level 0 (context): Doorlist as a single process and the people around it.
+flowchart LR
+    guest["Guest"]
+    host["Host / co-host"]
+    door["Door staff"]
+    admin["Support admin"]
+    system(("0<br/>Doorlist"))
+
+    guest -- "sign-up, RSVPs, party changes, invite codes" --> system
+    system -- "events, tickets, waitlist place" --> guest
+    host -- "event details, capacity, team, cancellations" --> system
+    system -- "seat counts, guest list, invite code" --> host
+    door -- "ticket codes, check-ins, undo" --> system
+    system -- "check-in result, arrivals, guest search" --> door
+    admin -- "support lookups" --> system
+    system -- "records (read-mostly)" --> admin
+
+    classDef ext fill:#FDE8DC,stroke:#A83A10,color:#1E1B2E
+    classDef proc fill:#FFFFFF,stroke:#1E1B2E,stroke-width:2px,color:#1E1B2E
+    class guest,host,door,admin ext
+    class system proc

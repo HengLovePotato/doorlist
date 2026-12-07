@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor D as Door staff
+    participant App as Door screen
+    participant API as Doorlist API
+    participant DB as PostgreSQL
+
+    D->>App: Types "k7q-2m9"
+    App->>App: Normalise to K7Q2M9
+    App->>API: POST /api/v1/events/{id}/check-ins {ticketCode}
+    API->>DB: Lock event row · check role (host / cohost / door)
+    API->>API: Window open? (starts_at − 2 h ≤ now < ends_at)
+    API->>DB: Find RSVP by (event_id, ticket_code)
+    alt going
+        API->>DB: status = checked_in, checked_in_at, checked_in_by · history
+        API-->>App: 201 RSVP (checked_in)
+        App-->>D: "Sam Lee is in · Guest + 1" (Undo available)
+    else already checked in
+        API-->>App: 409 already_checked_in {guest, checkedInAt}
+        App-->>D: "Sam Lee is already in · Checked in at 7:05 pm"
+    else waitlisted or cancelled
+        API-->>App: 409 not_on_list {guest, status}
+        App-->>D: "Wendy isn't on the list"
+    else unknown code
+        API-->>App: 404 ticket_not_found
+    end

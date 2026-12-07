@@ -1,0 +1,44 @@
+%% DFD level 1: the main processes inside Doorlist and the data stores they use.
+%% Read top to bottom: people → processes → data stores. Labels show "in / out".
+flowchart TB
+    guest["Guest"]
+    host["Host / co-host"]
+    door["Door staff"]
+
+    p1(("1<br/>Authenticate"))
+    p4(("4<br/>RSVP and<br/>waitlist"))
+    p2(("2<br/>Manage<br/>events"))
+    p3(("3<br/>Manage<br/>team"))
+    p5(("5<br/>Door<br/>check-in"))
+
+    d1[("D1 users")]
+    d4[("D4 rsvps")]
+    d5[("D5 rsvp_history")]
+    d2[("D2 events")]
+    d3[("D3 event_staff")]
+
+    guest -- "credentials / JWT pair" --> p1
+    guest -- "RSVP, party, cancel /<br/>ticket, place in line" --> p4
+    host -- "details, capacity /<br/>seat counts" --> p2
+    host -- "email + role" --> p3
+    door -- "ticket code / in,<br/>already in, not on list" --> p5
+
+    p2 -- "capacity raised:<br/>promote" --> p4
+
+    p1 --- d1
+    p3 -- "look up email" --> d1
+    p4 --- d4
+    p4 --> d5
+    p4 -- "lock row,<br/>read capacity" --> d2
+    p2 --- d2
+    p3 --> d3
+    p5 -- "role check" --> d3
+    p5 --- d4
+    p5 --> d5
+
+    classDef ext fill:#FDE8DC,stroke:#A83A10,color:#1E1B2E
+    classDef proc fill:#FFFFFF,stroke:#1E1B2E,stroke-width:2px,color:#1E1B2E
+    classDef store fill:#DDF1EA,stroke:#1F6F5C,color:#1E1B2E
+    class guest,host,door ext
+    class p1,p2,p3,p4,p5 proc
+    class d1,d2,d3,d4,d5 store

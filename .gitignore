@@ -45,3 +45,7 @@ venv/
 .mypy_cache/
 .ruff_cache/
 api/staticfiles/
+
+# Coverage
+.coverage
+htmlcov/

@@ -1,0 +1,23 @@
+%% Deployment: docker compose on one host (the default); phones talk to the same API.
+flowchart LR
+    spa["<b>Laptop browser</b><br/>Web build (SPA)"]
+    expo["<b>Phone</b><br/>Doorlist app<br/>(Expo Go or store build)"]
+
+    subgraph host["Docker host · docker compose"]
+        nginx["<b>web</b> · nginx:1.29-alpine<br/>static Expo export<br/>:80 → host :8080"]
+        gunicorn["<b>api</b> · python:3.13-slim<br/>gunicorn config.wsgi (3 workers)<br/>:8000 → host :8000<br/>entrypoint: migrate, seed_demo --if-empty"]
+        pg[("<b>db</b> · postgres:16-alpine<br/>:5432, volume doorlist-db")]
+    end
+
+    spa -- "GET / (HTML, JS)" --> nginx
+    spa -- "HTTPS JSON /api/v1" --> gunicorn
+    expo -- "HTTPS JSON /api/v1" --> gunicorn
+    gunicorn -- "TCP 5432" --> pg
+
+    classDef box fill:#FFFFFF,stroke:#A83A10,color:#1E1B2E
+    classDef client fill:#1E1B2E,stroke:#1E1B2E,color:#FFFFFF
+    classDef data fill:#DDF1EA,stroke:#1F6F5C,color:#1E1B2E
+    class nginx,gunicorn box
+    class spa,expo client
+    class pg data
+    style host fill:#F6F3EE,stroke:#A83A10,stroke-dasharray: 6 4

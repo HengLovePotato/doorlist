@@ -1,0 +1,38 @@
+%% C4 level 3: components inside the REST API.
+flowchart TB
+    client["Mobile / web app"]
+
+    subgraph api["REST API (Django + DRF)"]
+        direction TB
+        auth["<b>Auth views</b><br/>accounts/views.py<br/>signup · login · refresh · me"]
+        jwt["<b>JWT authentication</b><br/>SimpleJWT (HS256, rotating refresh)"]
+        views["<b>Event views</b><br/>events/views.py<br/>parse → call service → serialize"]
+        ser["<b>Serializers</b><br/>events/serializers.py<br/>camelCase validation and shapes"]
+        svc["<b>Service layer</b><br/>events/services.py<br/>transactions · SELECT … FOR UPDATE<br/>authorization · history"]
+        domain["<b>Domain rules</b><br/>events/domain.py<br/>state machine · strict-FIFO plan<br/>check-in window · codes"]
+        models["<b>Models / ORM</b><br/>events/models.py · accounts/models.py<br/>constraints and indexes"]
+        errors["<b>Error envelope</b><br/>config/errors.py"]
+        schema["<b>OpenAPI generator</b><br/>drf-spectacular"]
+    end
+
+    db[("PostgreSQL 16")]
+
+    client --> auth
+    client --> views
+    jwt -.-> views
+    views --> ser
+    views --> svc
+    svc --> domain
+    svc --> models
+    auth --> models
+    models --> db
+    svc -. "ApiError" .-> errors
+    views -. "schema from views and serializers" .-> schema
+
+    classDef comp fill:#FFFFFF,stroke:#A83A10,stroke-width:1.5px,color:#1E1B2E
+    classDef core fill:#FDE8DC,stroke:#A83A10,stroke-width:2px,color:#1E1B2E
+    classDef ext fill:#1E1B2E,stroke:#1E1B2E,color:#FFFFFF
+    class auth,jwt,views,ser,models,errors,schema comp
+    class svc,domain core
+    class client,db ext
+    style api fill:#F6F3EE,stroke:#A83A10,stroke-dasharray: 6 4

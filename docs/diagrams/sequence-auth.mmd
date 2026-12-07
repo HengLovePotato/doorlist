@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant App as Mobile app
+    participant Store as SecureStore / localStorage
+    participant API as Doorlist API
+    participant DB as PostgreSQL
+
+    U->>App: Email + password
+    App->>API: POST /api/v1/auth/login
+    API->>DB: Find user by lower(email), verify PBKDF2 hash
+    alt wrong credentials
+        API-->>App: 401 invalid_credentials
+        App-->>U: "Email or password is incorrect."
+    else ok
+        API-->>App: 200 {access (30 min), refresh (14 days), user}
+        App->>Store: Save token pair
+        App-->>U: Discover tab
+    end
+
+    Note over App,API: Later, the access token has expired
+    App->>API: GET /api/v1/me/rsvps (Bearer old access)
+    API-->>App: 401 invalid_token
+    App->>API: POST /api/v1/auth/refresh {refresh}
+    alt refresh still valid
+        API-->>App: 200 {access, refresh} (rotated)
+        App->>Store: Save new pair
+        App->>API: Retry GET /api/v1/me/rsvps
+        API-->>App: 200 tickets
+    else refresh expired
+        API-->>App: 401 invalid_token
+        App->>Store: Clear tokens
+        App-->>U: Back to sign-in
+    end

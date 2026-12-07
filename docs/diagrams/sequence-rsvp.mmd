@@ -1,0 +1,25 @@
+sequenceDiagram
+    autonumber
+    actor G as Guest A (going)
+    participant App as Mobile app
+    participant API as Views + services
+    participant Rules as domain.py
+    participant DB as PostgreSQL
+    actor W as Guest B (1st on waitlist)
+
+    G->>App: "Can't make it" (tap twice to confirm)
+    App->>API: DELETE /api/v1/events/{id}/rsvp
+    API->>DB: BEGIN · SELECT … FROM events WHERE id = … FOR UPDATE
+    Note over API,DB: Every seat-changing request for this event now queues behind this lock
+    API->>Rules: assert_transition(going → cancelled)
+    API->>DB: UPDATE rsvps SET status = 'cancelled' · INSERT rsvp_history
+    API->>DB: SUM(1 + plus_ones) of going + checked_in · waitlist ordered by waitlisted_at, id
+    API->>Rules: plan_promotions(capacity, taken, queue)
+    Rules-->>API: [B] (stop at the first party that doesn't fit)
+    API->>DB: UPDATE B → going, waitlisted_at = NULL · INSERT history (actor NULL, reason promoted)
+    API->>DB: COMMIT
+    API-->>App: 200 {rsvp: cancelled, promoted: 1}
+    App-->>G: "Your spot went to the next person in line."
+    W->>App: Pull to refresh Tickets
+    App->>API: GET /api/v1/me/rsvps
+    API-->>App: B is going, ticket active

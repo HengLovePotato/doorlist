@@ -1,0 +1,29 @@
+%% C4 level 2: containers.
+flowchart TB
+    people["<b>Guests, hosts, door staff</b><br/>[People]"]
+    admin["<b>Support admin</b><br/>[Person]"]
+
+    subgraph boundary["Doorlist"]
+        direction TB
+        app["<b>Mobile app</b><br/>[Expo SDK 58 · React Native · TypeScript]<br/>Expo Router screens, TanStack Query,<br/>tokens in SecureStore"]
+        web["<b>Web build</b><br/>[Expo web export · nginx]<br/>Same app as a static SPA"]
+        api["<b>REST API</b><br/>[Django 6 · DRF · gunicorn]<br/>Auth, events, RSVPs, waitlist,<br/>check-in; OpenAPI at /api/v1/openapi.yaml"]
+        adminui["<b>Admin site</b><br/>[Django admin]<br/>Read-mostly support views"]
+        db[("<b>Database</b><br/>[PostgreSQL 16]<br/>users, events, event_staff,<br/>rsvps, rsvp_history")]
+    end
+
+    people -- "Uses on iOS / Android" --> app
+    people -- "Uses in a browser" --> web
+    admin -- "HTTPS" --> adminui
+    app -- "JSON over HTTPS<br/>Bearer JWT" --> api
+    web -- "JSON over HTTPS<br/>Bearer JWT (CORS)" --> api
+    adminui -- "in-process" --- api
+    api -- "SQL (psycopg 3)<br/>row locks on events" --> db
+
+    classDef person fill:#1E1B2E,stroke:#1E1B2E,color:#FFFFFF
+    classDef container fill:#D9480F,stroke:#A83A10,color:#FFFFFF
+    classDef store fill:#1F6F5C,stroke:#1F6F5C,color:#FFFFFF
+    class people,admin person
+    class app,web,api,adminui container
+    class db store
+    style boundary fill:#F6F3EE,stroke:#A83A10,stroke-dasharray: 6 4
