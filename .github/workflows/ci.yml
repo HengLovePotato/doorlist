@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, typecheck, migrate, test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: doorlist
+          POSTGRES_PASSWORD: doorlist
+          POSTGRES_DB: doorlist
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U doorlist"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://doorlist:doorlist@localhost:5432/doorlist
+      DJANGO_SECRET_KEY: ci-only-secret-key-ci-only-secret-key-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: api/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Lint and format
+        run: |
+          ruff check .
+          ruff format --check .
+      - name: Typecheck
+        run: DJANGO_DEBUG=1 mypy .
+      - name: Django checks and migration drift
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Apply migrations
+        run: python manage.py migrate --noinput
+      - name: Unit and integration tests
+        run: pytest --cov --cov-report=term-missing:skip-covered
+      - name: OpenAPI spec is up to date
+        run: |
+          python manage.py spectacular --file /tmp/openapi.yaml --validate
+          diff -u ../docs/openapi.yaml /tmp/openapi.yaml
+      - name: Build check (collectstatic)
+        run: python manage.py collectstatic --noinput
+
+  mobile:
+    name: Mobile (lint, typecheck, test, web export)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run lint -- --max-warnings 0
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - name: Export web build
+        run: npm run build:web
+        env:
+          EXPO_PUBLIC_API_URL: http://localhost:8000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: mobile/dist
+          retention-days: 7
+
+  e2e:
+    name: Browser smoke test (Playwright)
+    runs-on: ubuntu-latest
+    needs: [api, mobile]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: doorlist
+          POSTGRES_PASSWORD: doorlist
+          POSTGRES_DB: doorlist
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U doorlist"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://doorlist:doorlist@localhost:5432/doorlist
+      DJANGO_SECRET_KEY: ci-only-secret-key-ci-only-secret-key-0123456789
+      CORS_ALLOWED_ORIGINS: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: mobile/dist
+      - name: Start API with demo data
+        working-directory: api
+        run: |
+          pip install -r requirements.txt
+          python manage.py migrate --noinput
+          python manage.py seed_demo --reset
+          python manage.py collectstatic --noinput
+          nohup gunicorn config.wsgi --bind 0.0.0.0:8000 > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/readyz && break; sleep 1; done
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Serve web build and run smoke test
+        working-directory: e2e
+        run: |
+          nohup node serve.mjs ../mobile/dist 8080 > web.log 2>&1 &
+          sleep 1
+          npm run smoke
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: |
+            e2e/failure.png
+            api/api.log
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    needs: [api, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
