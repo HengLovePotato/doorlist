@@ -1,0 +1,50 @@
+# One command to run Doorlist locally: docker compose up --build
+#   web  → http://localhost:8080   (Expo web build behind nginx)
+#   api  → http://localhost:8000   (Django + gunicorn; /api/docs for Swagger UI)
+#   db   → PostgreSQL 16 (data kept in the doorlist-db volume)
+name: doorlist
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: doorlist
+      POSTGRES_PASSWORD: doorlist
+      POSTGRES_DB: doorlist
+    volumes:
+      - doorlist-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doorlist -d doorlist"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://doorlist:doorlist@db:5432/doorlist
+      # Local demo only. Set a long random value anywhere else.
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-compose-only-change-me-0123456789abcdef}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+      CORS_ALLOWED_ORIGINS: http://localhost:8080
+      SEED_DEMO: ${SEED_DEMO:-true}
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ./mobile
+      args:
+        EXPO_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  doorlist-db:
