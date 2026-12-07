@@ -37,7 +37,10 @@ DJANGO_SETTINGS_MODULE = "config.test_settings"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = ["integration: hits the real PostgreSQL database through the HTTP API"]
-filterwarnings = ["ignore::DeprecationWarning:drf_spectacular.*"]
+filterwarnings = [
+  "ignore::DeprecationWarning:drf_spectacular.*",
+  "ignore:No directory at:UserWarning",
+]
 
 [tool.coverage.run]
 source = ["accounts", "events", "config"]
