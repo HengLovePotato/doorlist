@@ -18,8 +18,8 @@ column that matches what you need right now.
 5. Back on **Discover**, enter the invite code `DESAAGM7` to open the unlisted residents'
    AGM and RSVP to it.
 6. Sign out (Profile), sign in as **Door staff** (Dev). In **Hosting**, open the *Jalan Mawar
-   Street Party* and tap **Door check-in**. Type Sam's code from step 3's street-party
-   ticket (or any code from the **Guest list**) and check them in. Try the same code again.
+   Street Party* and tap **Door check-in**. Type the code from Sam's street-party ticket
+   (step 4's Tickets tab) or any code from the **Guest list**. Then try the same code again.
 7. Sign in as **Host** (Maya), open *Sunday Park Run & Kopi*, tap **Edit details** and raise
    capacity to 14: the waitlist is promoted straight away.
 
