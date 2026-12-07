@@ -1,0 +1,2118 @@
+openapi: 3.0.3
+info:
+  title: Doorlist API
+  version: 0.1.0
+  description: Events, RSVPs with plus-ones and a first-come waitlist that promotes
+    guests automatically, and ticket-code check-in at the door.
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: auth_login_create
+      summary: Sign in with email and password
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/auth/refresh:
+    post:
+      operationId: auth_refresh_create
+      summary: Exchange a refresh token for a new token pair
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessToken'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/auth/signup:
+    post:
+      operationId: auth_signup_create
+      summary: Create an account
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+        required: true
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events:
+    get:
+      operationId: events_list
+      summary: Upcoming public events
+      parameters:
+      - in: query
+        name: limit
+        schema:
+          type: integer
+        description: Max items (1-100, default 50).
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+    post:
+      operationId: events_create
+      summary: Create an event (you become its host)
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}:
+    get:
+      operationId: events_retrieve
+      summary: Event details
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+    patch:
+      operationId: events_partial_update
+      description: Raising capacity promotes waitlisted guests immediately. Capacity
+        cannot go below the seats already confirmed.
+      summary: Edit an event (host or co-host)
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventUpdateResult'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/cancel:
+    post:
+      operationId: events_cancel_create
+      description: Every going or waitlisted RSVP is cancelled and recorded in its
+        history.
+      summary: Cancel an event (host only)
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/check-ins:
+    post:
+      operationId: events_check_ins_create
+      description: Opens two hours before the start and closes when the event ends.
+      summary: Check a guest in by ticket code or RSVP id
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - door
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rsvp'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/check-ins/{rsvp_id}:
+    delete:
+      operationId: events_check_ins_destroy
+      summary: Undo a check-in
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: rsvp_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - door
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rsvp'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/rsvp:
+    get:
+      operationId: events_rsvp_retrieve
+      summary: Your RSVP for this event
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rsvps
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rsvp'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+    post:
+      operationId: events_rsvp_create
+      description: You get a seat if your whole party fits; otherwise you join the
+        back of the waitlist and are promoted automatically, first come first served.
+      summary: RSVP going
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rsvps
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RsvpWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rsvp'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+    patch:
+      operationId: events_rsvp_partial_update
+      summary: Change your party size or note
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rsvps
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRsvpUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rsvp'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+    delete:
+      operationId: events_rsvp_destroy
+      description: A freed seat goes to the front of the waitlist straight away.
+      summary: Cancel your RSVP
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rsvps
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RsvpChange'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/rsvps:
+    get:
+      operationId: events_rsvps_retrieve
+      summary: Guest list with counts (host, co-host or door staff)
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Name, email or ticket code.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - checked_in
+          - going
+          - waitlisted
+      tags:
+      - door
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuestList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/rsvps/{rsvp_id}/history:
+    get:
+      operationId: events_rsvps_history_list
+      summary: Audit trail for one RSVP (the guest or event staff)
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: rsvp_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - rsvps
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/History'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/staff:
+    get:
+      operationId: events_staff_list
+      summary: Event team
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Staff'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+    post:
+      operationId: events_staff_create
+      summary: Add or change a team member (host only)
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Staff'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/{event_id}/staff/{user_id}:
+    delete:
+      operationId: events_staff_destroy
+      summary: Remove a team member (host only)
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/by-code/{code}:
+    get:
+      operationId: events_by_code_retrieve
+      summary: Find an event by its invite code (works for unlisted events)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/events/hosting:
+    get:
+      operationId: events_hosting_list
+      summary: Events you host or staff
+      parameters:
+      - in: query
+        name: past
+        schema:
+          type: boolean
+        description: Include events that have ended.
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/me:
+    get:
+      operationId: me_retrieve
+      summary: The signed-in user
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+  /api/v1/me/rsvps:
+    get:
+      operationId: me_rsvps_list
+      summary: Your tickets
+      parameters:
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - past
+          - upcoming
+        description: Default upcoming.
+      tags:
+      - rsvps
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Validation error
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Missing or invalid token
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not allowed for your role
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Not found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          description: Business rule conflict
+components:
+  schemas:
+    AccessToken:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    CheckInRequest:
+      type: object
+      properties:
+        ticketCode:
+          type: string
+          minLength: 1
+          maxLength: 20
+        rsvpId:
+          type: string
+          format: uuid
+    ErrorBody:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Stable machine-readable error code.
+        message:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: Per-field messages, only on validation_error.
+      required:
+      - code
+      - message
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+      required:
+      - error
+    Event:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        venue:
+          type: string
+          readOnly: true
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          readOnly: true
+        capacity:
+          type: integer
+          readOnly: true
+        maxPlusOnes:
+          type: integer
+        rsvpDeadline:
+          type: string
+          format: date-time
+          nullable: true
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          readOnly: true
+        inviteCode:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        host:
+          $ref: '#/components/schemas/PublicUser'
+        seats:
+          allOf:
+          - $ref: '#/components/schemas/Seats'
+          readOnly: true
+        myRole:
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/MyRoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        myRsvp:
+          allOf:
+          - $ref: '#/components/schemas/Rsvp'
+          nullable: true
+          readOnly: true
+        rsvpOpen:
+          type: boolean
+          readOnly: true
+        rsvpClosesAt:
+          type: string
+          format: date-time
+          readOnly: true
+        checkInWindow:
+          allOf:
+          - $ref: '#/components/schemas/Window'
+          readOnly: true
+      required:
+      - cancelledAt
+      - capacity
+      - checkInWindow
+      - description
+      - endsAt
+      - host
+      - id
+      - inviteCode
+      - maxPlusOnes
+      - myRole
+      - myRsvp
+      - rsvpClosesAt
+      - rsvpDeadline
+      - rsvpOpen
+      - seats
+      - startsAt
+      - status
+      - timezone
+      - title
+      - venue
+      - visibility
+    EventStatusEnum:
+      enum:
+      - published
+      - cancelled
+      type: string
+      description: |-
+        * `published` - Published
+        * `cancelled` - Cancelled
+    EventSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        venue:
+          type: string
+          readOnly: true
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        host:
+          $ref: '#/components/schemas/PublicUser'
+      required:
+      - endsAt
+      - host
+      - id
+      - startsAt
+      - status
+      - timezone
+      - title
+      - venue
+    EventUpdateResult:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        venue:
+          type: string
+          readOnly: true
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          readOnly: true
+        capacity:
+          type: integer
+          readOnly: true
+        maxPlusOnes:
+          type: integer
+        rsvpDeadline:
+          type: string
+          format: date-time
+          nullable: true
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          readOnly: true
+        inviteCode:
+          type: string
+          nullable: true
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/EventStatusEnum'
+          readOnly: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        host:
+          $ref: '#/components/schemas/PublicUser'
+        seats:
+          allOf:
+          - $ref: '#/components/schemas/Seats'
+          readOnly: true
+        myRole:
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/MyRoleEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        myRsvp:
+          allOf:
+          - $ref: '#/components/schemas/Rsvp'
+          nullable: true
+          readOnly: true
+        rsvpOpen:
+          type: boolean
+          readOnly: true
+        rsvpClosesAt:
+          type: string
+          format: date-time
+          readOnly: true
+        checkInWindow:
+          allOf:
+          - $ref: '#/components/schemas/Window'
+          readOnly: true
+        promoted:
+          type: integer
+          readOnly: true
+      required:
+      - cancelledAt
+      - capacity
+      - checkInWindow
+      - description
+      - endsAt
+      - host
+      - id
+      - inviteCode
+      - maxPlusOnes
+      - myRole
+      - myRsvp
+      - promoted
+      - rsvpClosesAt
+      - rsvpDeadline
+      - rsvpOpen
+      - seats
+      - startsAt
+      - status
+      - timezone
+      - title
+      - venue
+      - visibility
+    EventWriteRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          maxLength: 2000
+        venue:
+          type: string
+          minLength: 2
+          maxLength: 160
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          minLength: 1
+          default: UTC
+          maxLength: 64
+        capacity:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        maxPlusOnes:
+          type: integer
+          maximum: 5
+          minimum: 0
+          default: 0
+        rsvpDeadline:
+          type: string
+          format: date-time
+          nullable: true
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          default: public
+      required:
+      - capacity
+      - endsAt
+      - startsAt
+      - title
+      - venue
+    GuestCounts:
+      type: object
+      properties:
+        going:
+          type: integer
+          description: Parties with a seat (not yet arrived).
+        waitlisted:
+          type: integer
+        checkedIn:
+          type: integer
+          description: Parties checked in.
+        cancelled:
+          type: integer
+        expectedPeople:
+          type: integer
+          description: People with seats, including plus-ones.
+        arrivedPeople:
+          type: integer
+          description: People checked in, including plus-ones.
+      required:
+      - arrivedPeople
+      - cancelled
+      - checkedIn
+      - expectedPeople
+      - going
+      - waitlisted
+    GuestList:
+      type: object
+      properties:
+        counts:
+          $ref: '#/components/schemas/GuestCounts'
+        rsvps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rsvp'
+      required:
+      - counts
+      - rsvps
+    History:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        fromStatus:
+          type: string
+          nullable: true
+        toStatus:
+          type: string
+        plusOnes:
+          type: integer
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          readOnly: true
+        actor:
+          allOf:
+          - $ref: '#/components/schemas/PublicUser'
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - actor
+      - createdAt
+      - fromStatus
+      - id
+      - plusOnes
+      - reason
+      - toStatus
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    MyRoleEnum:
+      enum:
+      - host
+      - cohost
+      - door
+      type: string
+      description: |-
+        * `host` - host
+        * `cohost` - cohost
+        * `door` - door
+    NullEnum:
+      enum:
+      - null
+    PatchedEventWriteRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 100
+        description:
+          type: string
+          default: ''
+          maxLength: 2000
+        venue:
+          type: string
+          minLength: 2
+          maxLength: 160
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          minLength: 1
+          default: UTC
+          maxLength: 64
+        capacity:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        maxPlusOnes:
+          type: integer
+          maximum: 5
+          minimum: 0
+          default: 0
+        rsvpDeadline:
+          type: string
+          format: date-time
+          nullable: true
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          default: public
+    PatchedRsvpUpdateRequest:
+      type: object
+      properties:
+        plusOnes:
+          type: integer
+          maximum: 5
+          minimum: 0
+        note:
+          type: string
+          maxLength: 280
+    PublicUser:
+      type: object
+      description: What other people may see about you.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        displayName:
+          type: string
+      required:
+      - displayName
+      - id
+    ReasonEnum:
+      enum:
+      - rsvp
+      - party_changed
+      - cancelled
+      - promoted
+      - checked_in
+      - check_in_undone
+      - event_cancelled
+      type: string
+      description: |-
+        * `rsvp` - Guest RSVPed
+        * `party_changed` - Guest changed their party
+        * `cancelled` - Guest cancelled
+        * `promoted` - Promoted from the waitlist
+        * `checked_in` - Checked in at the door
+        * `check_in_undone` - Check-in undone
+        * `event_cancelled` - Event cancelled by host
+    RefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    Rsvp:
+      type: object
+      description: An RSVP. ``ticketCode`` and ``email`` only appear for the guest
+        and event staff.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        eventId:
+          type: string
+          format: uuid
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            displayName:
+              type: string
+            email:
+              type: string
+              format: email
+          required:
+          - id
+          - displayName
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RsvpStatusEnum'
+          readOnly: true
+        plusOnes:
+          type: integer
+        partySize:
+          type: integer
+        ticketCode:
+          type: string
+          nullable: true
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        waitlistPosition:
+          type: integer
+          nullable: true
+          readOnly: true
+        checkedInAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - checkedInAt
+      - createdAt
+      - eventId
+      - id
+      - note
+      - partySize
+      - plusOnes
+      - status
+      - ticketCode
+      - updatedAt
+      - user
+      - waitlistPosition
+    RsvpChange:
+      type: object
+      properties:
+        rsvp:
+          $ref: '#/components/schemas/Rsvp'
+        promoted:
+          type: integer
+          description: How many waitlisted parties got seats as a result.
+      required:
+      - promoted
+      - rsvp
+    RsvpStatusEnum:
+      enum:
+      - going
+      - waitlisted
+      - cancelled
+      - checked_in
+      type: string
+      description: |-
+        * `going` - Going
+        * `waitlisted` - Waitlisted
+        * `cancelled` - Cancelled
+        * `checked_in` - Checked in
+    RsvpWriteRequest:
+      type: object
+      properties:
+        plusOnes:
+          type: integer
+          maximum: 5
+          minimum: 0
+          default: 0
+        note:
+          type: string
+          default: ''
+          maxLength: 280
+        inviteCode:
+          type: string
+          description: Required the first time you RSVP to an unlisted event.
+          maxLength: 20
+    Seats:
+      type: object
+      properties:
+        capacity:
+          type: integer
+        taken:
+          type: integer
+        available:
+          type: integer
+        waitlisted:
+          type: integer
+          description: Number of parties waiting.
+        checkedIn:
+          type: integer
+          description: People (including plus-ones) checked in.
+      required:
+      - available
+      - capacity
+      - checkedIn
+      - taken
+      - waitlisted
+    SignupRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+          maxLength: 128
+      required:
+      - displayName
+      - email
+      - password
+    Staff:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            displayName:
+              type: string
+            email:
+              type: string
+              format: email
+          required:
+          - id
+          - displayName
+          - email
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/StaffRoleEnum'
+          readOnly: true
+        addedAt:
+          type: string
+          format: date-time
+      required:
+      - addedAt
+      - role
+      - user
+    StaffRoleEnum:
+      enum:
+      - cohost
+      - door
+      type: string
+      description: |-
+        * `cohost` - Co-host
+        * `door` - Door staff
+    StaffWriteRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        role:
+          $ref: '#/components/schemas/StaffRoleEnum'
+      required:
+      - email
+      - role
+    Ticket:
+      type: object
+      description: One of my RSVPs with the event it belongs to.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        eventId:
+          type: string
+          format: uuid
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            displayName:
+              type: string
+            email:
+              type: string
+              format: email
+          required:
+          - id
+          - displayName
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RsvpStatusEnum'
+          readOnly: true
+        plusOnes:
+          type: integer
+        partySize:
+          type: integer
+        ticketCode:
+          type: string
+          nullable: true
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        waitlistPosition:
+          type: integer
+          nullable: true
+          readOnly: true
+        checkedInAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        event:
+          $ref: '#/components/schemas/EventSummary'
+      required:
+      - checkedInAt
+      - createdAt
+      - event
+      - eventId
+      - id
+      - note
+      - partySize
+      - plusOnes
+      - status
+      - ticketCode
+      - updatedAt
+      - user
+      - waitlistPosition
+    TokenPair:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - access
+      - refresh
+      - user
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - createdAt
+      - displayName
+      - email
+      - id
+    VisibilityEnum:
+      enum:
+      - public
+      - unlisted
+      type: string
+      description: |-
+        * `public` - Public — listed in Discover
+        * `unlisted` - Unlisted — invite code only
+    Window:
+      type: object
+      properties:
+        opensAt:
+          type: string
+          format: date-time
+        closesAt:
+          type: string
+          format: date-time
+      required:
+      - closesAt
+      - opensAt
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+servers:
+- url: http://localhost:8000
+  description: Local development
