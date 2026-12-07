@@ -11,6 +11,7 @@ check-in window is open, one that is full with a waitlist, and so on.
 import random
 from datetime import datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
@@ -90,23 +91,37 @@ class Command(BaseCommand):
             )
             for name in NEIGHBOURS
         ]
-        now = timezone.now().replace(second=0, microsecond=0)
+        zone = ZoneInfo(TZ)
+        local_now = timezone.now().astimezone(zone)
 
-        def at(days: float = 0, hours: float = 0) -> datetime:
-            return now + timedelta(days=days, hours=hours)
+        def at(days: int, hour: int, minute: int = 0) -> datetime:
+            """A wall-clock time in Kuala Lumpur, `days` from today."""
+            day = (local_now + timedelta(days=days)).date()
+            return datetime(day.year, day.month, day.day, hour, minute, tzinfo=zone)
+
+        def next_weekday(weekday: int, at_least: int) -> int:
+            """Days until the next given weekday (Mon=0) that is at least `at_least` days away."""
+            days = at_least
+            while (local_now + timedelta(days=days)).weekday() != weekday:
+                days += 1
+            return days
+
+        # Tonight's party starts on the next half hour plus 30 minutes, so check-in is open.
+        tonight = local_now.replace(second=0, microsecond=0)
+        tonight += timedelta(minutes=(30 - tonight.minute % 30) % 30 + 30)
 
         # 1. Tonight: check-in is open, a few people have arrived already.
         street_party = services.create_event(
             maya,
             {
                 "title": "Jalan Mawar Street Party",
-                "description": "Road closed from 7pm. Satay, a bouncy castle for the kids and a "
+                "description": "Road closed to traffic while it is on. Satay, a bouncy castle for the kids and a "
                 "live band from the neighbourhood. Bring a dish to share if you can!",
                 "venue": "Jalan Mawar 3 (between no. 12 and no. 40)",
-                "starts_at": at(hours=1),
-                "ends_at": at(hours=5),
+                "starts_at": tonight,
+                "ends_at": tonight + timedelta(hours=4),
                 "timezone": TZ,
-                "capacity": 60,
+                "capacity": 40,
                 "max_plus_ones": 3,
                 "visibility": Visibility.PUBLIC,
             },
@@ -114,11 +129,11 @@ class Command(BaseCommand):
         EventStaff.objects.create(event=street_party, user=dev, role=StaffRole.DOOR)
         EventStaff.objects.create(event=street_party, user=aisha, role=StaffRole.COHOST)
         services.create_rsvp(street_party.id, sam, plus_ones=1, note="Bringing kuih!")
-        for person in neighbours[:22]:
+        for person in neighbours[:24]:
             services.create_rsvp(street_party.id, person, plus_ones=random.choice([0, 0, 1, 2]))
         for rsvp in Rsvp.objects.filter(event=street_party, user__in=neighbours[:6]):
             services.check_in(street_party.id, dev, rsvp_id=rsvp.id)
-        services.cancel_rsvp(street_party.id, neighbours[21])
+        services.cancel_rsvp(street_party.id, neighbours[12])  # frees seats for the queue
 
         # 2. Full, with a waitlist (Sam is #2).
         park_run = services.create_event(
@@ -128,12 +143,12 @@ class Command(BaseCommand):
                 "description": "Easy 5 km loop around the lake, then kopi at the stall by the "
                 "car park. All paces welcome; we wait for the last runner.",
                 "venue": "Taman Tasik Permaisuri, main gate",
-                "starts_at": at(days=5, hours=-2),
-                "ends_at": at(days=5),
+                "starts_at": at(sunday := next_weekday(6, 3), 7),
+                "ends_at": at(sunday, 9),
                 "timezone": TZ,
                 "capacity": 12,
                 "max_plus_ones": 1,
-                "rsvp_deadline": at(days=4),
+                "rsvp_deadline": at(sunday - 1, 21),
                 "visibility": Visibility.PUBLIC,
             },
         )
@@ -152,8 +167,8 @@ class Command(BaseCommand):
                 "description": "Scratch and micro:bit taster sessions for ages 8-14. Parents "
                 "welcome to stay; laptops provided.",
                 "venue": "Community Hall, Block C, Level 1",
-                "starts_at": at(days=9),
-                "ends_at": at(days=9, hours=3),
+                "starts_at": at(saturday := next_weekday(5, 7), 10),
+                "ends_at": at(saturday, 13),
                 "timezone": TZ,
                 "capacity": 30,
                 "max_plus_ones": 3,
@@ -171,12 +186,12 @@ class Command(BaseCommand):
                 "description": "Annual general meeting: treasurer's report, guard-house upgrade "
                 "vote and committee elections. Residents only.",
                 "venue": "Surau Al-Hidayah meeting room",
-                "starts_at": at(days=14),
-                "ends_at": at(days=14, hours=2),
+                "starts_at": at(14, 20),
+                "ends_at": at(14, 22),
                 "timezone": TZ,
                 "capacity": 80,
                 "max_plus_ones": 0,
-                "rsvp_deadline": at(days=12),
+                "rsvp_deadline": at(12, 23, 59),
                 "visibility": Visibility.UNLISTED,
             },
         )
@@ -191,8 +206,8 @@ class Command(BaseCommand):
                 "title": "Board Game Night at The Hive",
                 "description": "Catan, Codenames and whatever you bring. Beginners welcome.",
                 "venue": "The Hive Cafe, 2nd floor",
-                "starts_at": at(days=3),
-                "ends_at": at(days=3, hours=3),
+                "starts_at": at(3, 19, 30),
+                "ends_at": at(3, 22, 30),
                 "timezone": TZ,
                 "capacity": 16,
                 "max_plus_ones": 1,
@@ -210,8 +225,8 @@ class Command(BaseCommand):
                 "title": "Durian Feast",
                 "description": "Postponed: the supplier's harvest came in late.",
                 "venue": "Aisha's porch, no. 18",
-                "starts_at": at(days=6),
-                "ends_at": at(days=6, hours=2),
+                "starts_at": at(6, 17),
+                "ends_at": at(6, 19),
                 "timezone": TZ,
                 "capacity": 20,
                 "max_plus_ones": 2,
@@ -222,7 +237,7 @@ class Command(BaseCommand):
         services.cancel_event(durian.id, aisha)
 
         # 7. A past event with attendance, written directly (services refuse the past).
-        self._past_event(maya, sam, neighbours, at(days=-20))
+        self._past_event(maya, sam, neighbours, at(-20, 8))
 
     def _past_event(self, host: User, sam: User, people: list[User], start: datetime) -> None:
         event = Event.objects.create(
