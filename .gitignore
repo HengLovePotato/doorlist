@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+web-build/
+api/bin/
+*.exe
+coverage/
+coverage.out
+
+# Expo / React Native
+.expo/
+expo-env.d.ts
+ios/
+android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Test and tool output
+e2e/failure.png
+e2e/test-results/
+*.log
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
