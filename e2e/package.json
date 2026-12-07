@@ -1,0 +1,16 @@
+{
+  "name": "doorlist-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser smoke test for the Doorlist web build at a phone-sized viewport.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "screenshots": "SCREENSHOTS=1 node smoke.mjs",
+    "serve": "node serve.mjs ../mobile/dist 8080"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
