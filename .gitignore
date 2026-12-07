@@ -35,3 +35,13 @@ e2e/test-results/
 Thumbs.db
 .idea/
 .vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+api/staticfiles/
