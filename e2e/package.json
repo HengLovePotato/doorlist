@@ -11,6 +11,6 @@
     "serve": "node serve.mjs ../mobile/dist 8080"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "playwright": "1.65.2"
   }
 }
