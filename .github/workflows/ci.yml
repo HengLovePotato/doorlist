@@ -35,7 +35,7 @@ jobs:
       DJANGO_SECRET_KEY: ci-only-secret-key-ci-only-secret-key-0123456789
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -111,7 +111,7 @@ jobs:
       CORS_ALLOWED_ORIGINS: http://localhost:8080
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
